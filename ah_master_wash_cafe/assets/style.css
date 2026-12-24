@@ -308,3 +308,197 @@ body {
     font-weight: 700;
     color: #3a2310;
 }
+
+/* =========================================
+   PENYESUAIAN ICON SIDEBAR
+========================================= */
+
+.nav-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.nav-icon svg {
+    width: 23px;
+    height: 23px;
+    display: block;
+    flex-shrink: 0;
+    stroke-width: 1.8;
+    transition: transform 0.2s ease;
+}
+
+.nav-icon:hover svg {
+    transform: scale(1.06);
+}
+
+/* =========================================
+   PENYESUAIAN ICON ADMIN
+========================================= */
+
+.admin-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    flex-shrink: 0;
+}
+
+.admin-badge svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+    flex-shrink: 0;
+    stroke-width: 1.8;
+}
+
+.admin-badge span {
+    display: flex;
+    align-items: center;
+    line-height: 1.2;
+}
+
+/* =========================================
+   MERAPIKAN POSISI KONTEN
+========================================= */
+
+.main-content {
+    min-width: 0;
+}
+
+.topbar {
+    align-items: center;
+    gap: 12px;
+}
+
+.table-header,
+.table-row {
+    align-items: center;
+}
+
+.table-header > div,
+.table-row > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   MERAPIKAN KOLOM MENU
+========================================= */
+
+.menu-grid {
+    grid-template-columns:
+        2fr
+        1.1fr
+        1fr
+        0.9fr
+        minmax(150px, 1.3fr);
+}
+
+/* Posisi kolom tersedia dan aksi */
+
+.menu-grid > div:nth-child(4),
+.menu-grid > div:nth-child(5) {
+    text-align: center;
+}
+
+/* Posisi status dan aksi pesanan */
+
+.pesanan-grid > div:nth-child(4),
+.pesanan-grid > div:nth-child(5) {
+    text-align: center;
+}
+
+/* Posisi subtotal transaksi */
+
+.detail-grid > div:last-child {
+    text-align: right;
+}
+
+/* =========================================
+   MERAPIKAN TOMBOL EDIT DAN HAPUS
+========================================= */
+
+.row-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.btn-edit,
+.btn-delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+/* =========================================
+   MERAPIKAN TOMBOL KETERSEDIAAN
+========================================= */
+
+.toggle-btn {
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+.toggle-knob {
+    flex-shrink: 0;
+}
+
+/* =========================================
+   PENYESUAIAN LAYAR KECIL
+========================================= */
+
+@media (max-width: 1000px) {
+
+    .card {
+        overflow-x: auto;
+    }
+
+    .menu-grid {
+        min-width: 715px;
+    }
+
+    .pesanan-grid {
+        min-width: 680px;
+    }
+
+    .detail-grid {
+        min-width: 540px;
+    }
+
+    .table-header {
+        font-size: 12px;
+    }
+
+    .table-row {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 700px) {
+
+    .nav-icon svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .admin-badge svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .admin-badge {
+        font-size: 13px;
+        gap: 5px;
+    }
+
+    .topbar {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+}
