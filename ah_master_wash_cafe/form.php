@@ -1,34 +1,86 @@
 <?php
+
+require_once __DIR__ . '/config/Csrf.php';
+
+Csrf::mulai();
+
 require_once __DIR__ . '/config/Database.php';
 require_once __DIR__ . '/classes/MenuRepository.php';
 
-function aman($nilai): string {
-    return htmlspecialchars((string) $nilai, ENT_QUOTES, "UTF-8");
+// Mengamankan keluaran HTML
+function aman($nilai): string
+{
+    return htmlspecialchars(
+        (string) $nilai,
+        ENT_QUOTES,
+        "UTF-8"
+    );
 }
 
+// Data awal formulir
 $isEdit = false;
+
 $menu = [
-    'id' => '',
-    'kode_menu' => 'MN' . rand(100, 999),
+    'id'        => '',
+    'kode_menu' => '',
     'nama_menu' => '',
-    'kategori' => 'Minuman',
-    'harga' => '',
-    'tersedia' => 1
+    'kategori'  => 'Minuman',
+    'harga'     => '',
+    'tersedia'  => 1
 ];
 
+// Memeriksa apakah formulir digunakan untuk edit
 if (isset($_GET['id'])) {
+
     try {
+
         $db = new Database();
-        $repo = new MenuRepository($db->getKoneksi());
-        $found = $repo->cariById((int) $_GET['id']);
-        if ($found !== null) {
-            $menu = $found;
-            $isEdit = true;
+
+        $repo = new MenuRepository(
+            $db->getKoneksi()
+        );
+
+        $id = filter_input(
+            INPUT_GET,
+            'id',
+            FILTER_VALIDATE_INT,
+            [
+                'options' => [
+                    'min_range' => 1,
+                    'max_range' => 2147483647
+                ]
+            ]
+        );
+
+        if (!$id) {
+            Csrf::gagal(
+                400,
+                'ID menu tidak valid.'
+            );
         }
+
+        // Mencari menu berdasarkan ID
+        $found = $repo->cariById($id);
+
+        if ($found === null) {
+            Csrf::gagal(
+                404,
+                'Menu tidak ditemukan.'
+            );
+        }
+
+        $menu = $found;
+        $isEdit = true;
+
     } catch (PDOException $e) {
-        die("Gagal memuat data menu.");
+
+        Csrf::gagal(
+            500,
+            'Gagal memuat data menu.'
+        );
     }
 }
+
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -195,48 +247,141 @@ if (isset($_GET['id'])) {
             </header>
 
             <form action="simpan.php" method="POST">
-                <input type="hidden" name="id" value="<?= aman($menu['id']) ?>">
-                <input type="hidden" name="kode_menu" value="<?= aman($menu['kode_menu']) ?>">
 
-                <section class="card">
-                    <div class="form-row">
-                        <label for="nama_menu">Nama Menu</label>
-                        <input id="nama_menu" name="nama_menu" type="text" class="pill-input"
-                               value="<?= aman($menu['nama_menu']) ?>" placeholder="Matcha Latte" required>
-                    </div>
+    <!-- ID Menu -->
+    <input type="hidden"
+           name="id"
+           value="<?= aman($menu['id']) ?>">
 
-                    <div class="form-row">
-                        <label for="kategori">Kategori</label>
-                        <select id="kategori" name="kategori" class="pill-select">
-                            <?php foreach (['Kopi', 'Non-Kopi', 'Makanan', 'Minuman'] as $kat): ?>
-                                <option value="<?= $kat ?>" <?= ($menu['kategori'] === $kat) ? 'selected' : '' ?>>
-                                    <?= $kat ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
+    <!-- Token Keamanan CSRF -->
+    <?= Csrf::input('simpan:' . $menu['id']) ?>
 
-                    <div class="form-row">
-                        <label for="harga">Harga</label>
-                        <input id="harga" name="harga" type="number" class="pill-input"
-                               value="<?= aman($menu['harga']) ?>" placeholder="25000" min="0" required>
-                    </div>
+    <section class="card">
 
-                    <div class="form-row">
-                        <label for="tersedia">Status</label>
-                        <label style="font-weight:600; display:flex; align-items:center; gap:8px;">
-                            <input id="tersedia" name="tersedia" type="checkbox" value="1"
-                                   <?= ((int)$menu['tersedia'] === 1) ? 'checked' : '' ?>>
-                            Tersedia untuk dipesan
-                        </label>
-                    </div>
-                </section>
+        <!-- Nama Menu -->
+        <div class="form-row">
 
-                <div style="margin-top: 18px; display: flex; gap: 16px;">
-                    <button type="submit" class="btn btn-save">Simpan</button>
-                    <a href="index.php" class="btn btn-secondary">Kembali</a>
-                </div>
-            </form>
+            <label for="nama_menu">
+                Nama Menu
+            </label>
+
+            <input id="nama_menu"
+                   name="nama_menu"
+                   type="text"
+                   class="pill-input"
+                   value="<?= aman($menu['nama_menu']) ?>"
+                   maxlength="100"
+                   placeholder="Matcha Latte"
+                   required>
+
+        </div>
+
+        <!-- Kategori Menu -->
+        <div class="form-row">
+
+            <label for="kategori">
+                Kategori
+            </label>
+
+            <select id="kategori"
+                    name="kategori"
+                    class="pill-select"
+                    required>
+
+                <?php foreach (
+                    ['Kopi', 'Non-Kopi', 'Makanan', 'Minuman']
+                    as $kat
+                ): ?>
+
+                    <option value="<?= aman($kat) ?>"
+                        <?= ($menu['kategori'] === $kat)
+                            ? 'selected'
+                            : '' ?>>
+
+                        <?= aman($kat) ?>
+
+                    </option>
+
+                <?php endforeach; ?>
+
+            </select>
+
+        </div>
+
+        <!-- Harga Menu -->
+        <div class="form-row">
+
+            <label for="harga">
+                Harga
+            </label>
+
+            <input id="harga"
+                   name="harga"
+                   type="number"
+                   class="pill-input"
+                   value="<?= aman($menu['harga']) ?>"
+                   placeholder="25000"
+                   min="0"
+                   max="4294967295"
+                   step="1"
+                   required>
+
+        </div>
+
+        <!-- Status Ketersediaan -->
+        <div class="form-row">
+
+            <label for="tersedia">
+                Status
+            </label>
+
+            <label style="
+                font-weight:600;
+                display:flex;
+                align-items:center;
+                gap:8px;
+            ">
+
+                <input id="tersedia"
+                       name="tersedia"
+                       type="checkbox"
+                       value="1"
+                       <?= ((int)$menu['tersedia'] === 1)
+                           ? 'checked'
+                           : '' ?>>
+
+                Tersedia untuk dipesan
+
+            </label>
+
+        </div>
+
+    </section>
+
+    <!-- Tombol Simpan dan Kembali -->
+    <div style="
+        margin-top:18px;
+        display:flex;
+        gap:16px;
+    ">
+
+        <button type="submit"
+                class="btn btn-save">
+
+            Simpan
+
+        </button>
+
+        <a href="index.php"
+           class="btn btn-secondary">
+
+            Kembali
+
+        </a>
+
+    </div>
+
+</form>
         </main>
     </div>
     <footer class="footer">© 2026 AH Master Wash Cafe. All rights reserved.</footer>

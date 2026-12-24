@@ -1,28 +1,80 @@
 <?php
+
+require_once __DIR__ . '/config/Csrf.php';
+
+Csrf::mulai();
+
 require_once __DIR__ . '/config/Database.php';
 require_once __DIR__ . '/classes/MenuRepository.php';
 
-function aman($nilai): string {
-    return htmlspecialchars((string) $nilai, ENT_QUOTES, "UTF-8");
+// Mengamankan keluaran HTML
+function aman($nilai): string
+{
+    return htmlspecialchars(
+        (string) $nilai,
+        ENT_QUOTES,
+        "UTF-8"
+    );
 }
 
 $data = [];
 $pesan = "";
 
 try {
-    $db = new Database();
-    $repo = new MenuRepository($db->getKoneksi());
 
-    if (isset($_GET['toggle'])) {
-        $repo->toggleTersedia((int) $_GET['toggle']);
-        header("Location: index.php");
+    $db = new Database();
+
+    $repo = new MenuRepository(
+        $db->getKoneksi()
+    );
+
+    // Mengubah status ketersediaan menu
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+        $id = filter_input(
+            INPUT_POST,
+            'id',
+            FILTER_VALIDATE_INT,
+            [
+                'options' => [
+                    'min_range' => 1,
+                    'max_range' => 2147483647
+                ]
+            ]
+        );
+
+        if (!$id) {
+            Csrf::gagal(
+                400,
+                'ID menu tidak valid.'
+            );
+        }
+
+        // Validasi token CSRF
+        Csrf::periksa('toggle:' . $id);
+
+        // Memastikan menu tersedia di database
+        if (!$repo->cariById($id)) {
+            Csrf::gagal(
+                404,
+                'Menu tidak ditemukan.'
+            );
+        }
+
+        $repo->toggleTersedia($id);
+
+        header('Location: index.php', true, 303);
         exit;
     }
 
+    // Mengambil seluruh data menu
     $data = $repo->semua();
+
 } catch (PDOException $e) {
+
     $pesan = "Data gagal dibaca. Periksa konfigurasi database db_ah_cafe.";
 }
+
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -213,18 +265,62 @@ try {
                             <div><?= aman($row['kategori']) ?></div>
                             <div>Rp <?= number_format((int)$row['harga'], 0, ',', '.') ?></div>
                             <div>
-                                <a href="index.php?toggle=<?= (int)$row['id'] ?>"
-                                   class="toggle-btn <?= ((int)$row['tersedia'] === 1) ? 'toggle-on' : 'toggle-off' ?>"
-                                   title="Ubah ketersediaan">
-                                    <span class="toggle-knob"></span>
-                                </a>
+                                <form action="index.php"
+      method="post"
+      style="display:contents">
+
+    <?= Csrf::input('toggle:' . $row['id']) ?>
+
+    <input type="hidden"
+           name="id"
+           value="<?= (int)$row['id'] ?>">
+
+    <button type="submit"
+            style="border:0; cursor:pointer;"
+            class="toggle-btn <?= ((int)$row['tersedia'] === 1)
+                ? 'toggle-on'
+                : 'toggle-off' ?>"
+            title="Ubah ketersediaan">
+
+        <span class="toggle-knob"></span>
+
+    </button>
+
+</form>
                             </div>
                             <div class="row-actions">
-                                <a href="form.php?id=<?= (int)$row['id'] ?>" class="btn btn-edit">Edit</a>
-                                <a href="hapus.php?id=<?= (int)$row['id'] ?>"
-                                   class="btn btn-delete"
-                                   onclick="return confirm('Hapus menu ini?')">Hapus</a>
-                            </div>
+
+    <!-- Tombol Edit -->
+    <a href="form.php?id=<?= (int)$row['id'] ?>"
+       class="btn btn-edit">
+
+        Edit
+
+    </a>
+
+    <!-- Tombol Hapus -->
+    <form action="hapus.php"
+          method="post"
+          style="display:contents">
+
+        <?= Csrf::input('hapus:' . $row['id']) ?>
+
+        <input type="hidden"
+               name="id"
+               value="<?= (int)$row['id'] ?>">
+
+        <button type="submit"
+                class="btn btn-delete"
+                style="border:0; cursor:pointer;"
+                onclick="return confirm('Hapus menu ini?')">
+
+            Hapus
+
+        </button>
+
+    </form>
+
+</div>
                         </div>
                     <?php endforeach; ?>
 
