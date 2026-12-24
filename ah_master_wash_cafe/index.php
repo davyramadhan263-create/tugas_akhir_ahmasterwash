@@ -164,7 +164,29 @@ try {
                     <h1>Daftar Menu</h1>
                     <p>Kelola menu cafe dengan mudah</p>
                 </div>
-                <div class="admin-badge">👤 Admin</div>
+                <div class="admin-badge">
+
+    <svg xmlns="http://www.w3.org/2000/svg"
+         width="20"
+         height="20"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.8"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+
+        <circle cx="12"
+                cy="7"
+                r="4"/>
+
+        <path d="M4 21A8 6 0 0 1 20 21"/>
+
+    </svg>
+
+    <span>Admin</span>
+
+</div>
             </header>
 
             <div class="action-bar">
