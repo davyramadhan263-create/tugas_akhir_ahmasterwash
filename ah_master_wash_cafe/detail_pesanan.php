@@ -6,7 +6,18 @@ function aman($nilai): string {
     return htmlspecialchars((string) $nilai, ENT_QUOTES, "UTF-8");
 }
 
-$id = isset($_GET['id']) ? (int) $_GET['id'] : 1;
+$id = filter_input(
+    INPUT_GET,
+    'id',
+    FILTER_VALIDATE_INT
+);
+
+if (!$id || $id < 1) {
+
+    header('Location: pesanan.php');
+
+    exit;
+}
 $pesanan = null;
 $details = [];
 
@@ -201,7 +212,7 @@ try {
                         <div class="pill-input">#<?= aman($pesanan['no_meja']) ?></div>
                     </div>
                     <div class="form-row">
-                        <label>Waktu Bayar</label>
+                        <label>Waktu Pesan</label>
                         <div class="pill-input"><?= aman($pesanan['waktu_pemesanan']) ?></div>
                     </div>
                     <div class="form-row">
@@ -209,11 +220,11 @@ try {
                         <div class="pill-input"><?= aman($pesanan['metode_pembayaran']) ?></div>
                     </div>
                     <div class="form-row">
-                        <label>Jumlah Bayar</label>
+                        <label>Total Penjualan</label>
                         <div class="pill-input">Rp <?= number_format((int)$pesanan['total_harga'], 0, ',', '.') ?></div>
                     </div>
                     <div class="form-row">
-                        <label>Status</label>
+                        <label>Status Pembayaran</label>
                         <div class="pill-input"><?= aman($pesanan['status_bayar']) ?></div>
                     </div>
                 </section>

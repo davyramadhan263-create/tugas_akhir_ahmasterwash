@@ -191,8 +191,13 @@ try {
             </header>
 
             <div class="action-bar">
-                <a href="form.php" class="btn btn-primary">+ Tambah menu</a>
-            </div>
+        <a href="input_pesanan.php"
+       class="btn btn-primary">
+
+        + Input penjualan
+
+    </a>
+</div>
 
             <section class="card">
                 <?php if ($pesan !== ""): ?>
