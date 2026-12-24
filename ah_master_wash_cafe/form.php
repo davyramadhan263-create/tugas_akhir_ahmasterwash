@@ -43,11 +43,123 @@ if (isset($_GET['id'])) {
             <div>
                 <div class="brand-logo">AH<br>Cafe</div>
                 <nav class="nav-links">
-                    <a class="nav-icon" href="index.php">🏠</a>
-                    <a class="nav-icon active" href="index.php">🍴</a>
-                    <a class="nav-icon" href="pesanan.php">📒</a>
-                    <a class="nav-icon" href="detail_pesanan.php?id=1">🧾</a>
-                </nav>
+
+    <!-- ICON BERANDA -->
+    <a class="nav-icon"
+       href="index.php"
+       title="Beranda"
+       aria-label="Beranda">
+
+        <svg xmlns="http://www.w3.org/2000/svg"
+             width="23"
+             height="23"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+
+            <path d="M3 10L12 3L21 10V19
+                     A2 2 0 0 1 19 21H15V14
+                     H9V21H5A2 2 0 0 1 3 19Z"/>
+
+        </svg>
+
+    </a>
+
+    <!-- ICON DAFTAR MENU -->
+    <a class="nav-icon active"
+       href="index.php"
+       title="Daftar Menu"
+       aria-label="Daftar Menu">
+
+        <svg xmlns="http://www.w3.org/2000/svg"
+             width="23"
+             height="23"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+
+            <path d="M4 3V8A3 3 0 0 0 10 8V3"/>
+
+            <path d="M7 3V21"/>
+
+            <path d="M19 21V3Q14 6 14 14H19"/>
+
+        </svg>
+
+    </a>
+
+    <!-- ICON DAFTAR PESANAN -->
+    <a class="nav-icon"
+       href="pesanan.php"
+       title="Daftar Pesanan"
+       aria-label="Daftar Pesanan">
+
+        <svg xmlns="http://www.w3.org/2000/svg"
+             width="23"
+             height="23"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+
+            <path d="M9 5H6Q4 5 4 7V19
+                     Q4 21 6 21H18
+                     Q20 21 20 19V7
+                     Q20 5 18 5H15"/>
+
+            <rect x="9"
+                  y="3"
+                  width="6"
+                  height="4"
+                  rx="1"/>
+
+            <path d="M8 12H16"/>
+
+            <path d="M8 16H13"/>
+
+        </svg>
+
+    </a>
+
+    <!-- ICON DETAIL TRANSAKSI -->
+    <a class="nav-icon"
+       href="detail_pesanan.php?id=1"
+       title="Detail Transaksi"
+       aria-label="Detail Transaksi">
+
+        <svg xmlns="http://www.w3.org/2000/svg"
+             width="23"
+             height="23"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+
+            <path d="M5 3L7.3 4.6L9.7 3
+                     L12 4.6L14.3 3L16.7 4.6
+                     L19 3V21L16.7 19.4
+                     L14.3 21L12 19.4L9.7 21
+                     L7.3 19.4L5 21Z"/>
+
+            <path d="M9 9H15"/>
+
+            <path d="M9 13H15"/>
+
+        </svg>
+
+    </a>
+
+</nav>
             </div>
             <a class="logout-link" href="uji_pbo.php">Uji PBO</a>
         </aside>
